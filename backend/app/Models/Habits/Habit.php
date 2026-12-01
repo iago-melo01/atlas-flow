@@ -6,6 +6,7 @@ namespace App\Models\Habits;
 use App\Enums\CadenceType;
 use App\Models\User;
 use App\Traits\HasUuid;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,16 @@ class Habit extends Model
         ];
     }
 
+    public function isScheduledOn(CarbonInterface $date): bool{
+        if($this->cadence_type !== CadenceType::WEEKLY){
+            return true;
+        }
+
+        // compara o dia da semana da data de hoje com o dia definido no habito
+        //dayOfWeek retorna um dia de 0 a 6 baseado no dia que a data está
+        return in_array($date->dayOfWeek, $this->cadence_config['days_of_week'] ?? []);
+
+    }
     public function habitTemplate(){
         return $this->belongsTo(HabitTemplate::class, 'habit_template_id', 'id');
     }
