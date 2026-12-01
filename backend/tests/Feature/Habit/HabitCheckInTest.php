@@ -4,6 +4,7 @@ namespace Tests\Feature\Habit;
 
 use App\Models\Habits\Habit;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -61,6 +62,51 @@ class HabitCheckInTest extends TestCase
         $this->actingAs($user)->postJson($this->url($habit));
 
         $this->assertDatabaseCount('habit_check_ins', 2);
+    }
+
+    public function test_weekly_aceita_check_in_em_dia_agendado(): void
+    {
+        $user = User::factory()->create();
+        $habit = Habit::factory()->for($user)->weekly([1, 3, 5])->create();
+        $this->travelTo(now()->next(Carbon::MONDAY));
+
+        $this->actingAs($user)->postJson($this->url($habit))
+            ->assertCreated();
+
+        $this->assertDatabaseCount('habit_check_ins', 1);
+    }
+
+    public function test_weekly_rejeita_check_in_em_dia_nao_agendado(): void
+    {
+        $user = User::factory()->create();
+        $habit = Habit::factory()->for($user)->weekly([1, 3, 5])->create();
+        $this->travelTo(now()->next(Carbon::TUESDAY));
+
+        $this->actingAs($user)->postJson($this->url($habit))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('check_in_date');
+
+        $this->assertDatabaseCount('habit_check_ins', 0);
+    }
+
+    public function test_custom_aceita_check_in_em_qualquer_dia(): void
+    {
+        $user = User::factory()->create();
+        $habit = Habit::factory()->for($user)->custom()->create();
+        $this->travelTo(now()->next(Carbon::TUESDAY));
+
+        $this->actingAs($user)->postJson($this->url($habit))
+            ->assertCreated();
+    }
+
+    public function test_intruso_recebe_403_mesmo_em_dia_nao_agendado(): void
+    {
+        $habit = Habit::factory()->weekly([1, 3, 5])->create();
+        $intruso = User::factory()->create();
+        $this->travelTo(now()->next(Carbon::TUESDAY));
+
+        $this->actingAs($intruso)->postJson($this->url($habit))
+            ->assertForbidden();
     }
 
     public function test_desmarca_apenas_o_check_in_de_hoje(): void
