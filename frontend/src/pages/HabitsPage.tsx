@@ -190,6 +190,7 @@ export function HabitsPage() {
               onEdit={(habit) => openForm(habit)}
               onDelete={(habit) => void handleDelete(habit)}
               isChecked={(habit) => habit.check_in_today}
+              canCheck={(habit) => habit.scheduled_today}
               isCheckPending={(habit) => isPending(habit.uuid)}
               onToggleCheck={(habit) => void toggleCheckIn(habit)}
               editingUuid={isFormOpen ? editing_habit?.uuid : null}
