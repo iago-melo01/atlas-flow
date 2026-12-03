@@ -17,6 +17,8 @@ export type Habit = {
   user_id: number
   habit_template_id: number | null
   check_in_today: boolean
+  // Calculado pelo backend a partir da cadência: false em dia de folga de um hábito semanal.
+  scheduled_today: boolean
   created_at: string
   updated_at: string
 }
