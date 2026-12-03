@@ -23,7 +23,8 @@ class HabitService
                 'checkIns as check_in_today' => fn ($q) => $q->where('check_in_date', today()->toDateString())
             ])
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->each->append('scheduled_today');
     }
 
     public function create(array $data): Habit

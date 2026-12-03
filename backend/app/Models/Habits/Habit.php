@@ -6,6 +6,7 @@ namespace App\Models\Habits;
 use App\Enums\CadenceType;
 use App\Models\User;
 use App\Traits\HasUuid;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,6 +26,10 @@ class Habit extends Model
         ];
     }
 
+    protected function scheduledToday(): Attribute 
+    {
+        return Attribute::get(fn () => $this->isScheduledOn(today()));
+    }
     public function isScheduledOn(CarbonInterface $date): bool{
         if($this->cadence_type !== CadenceType::WEEKLY){
             return true;
