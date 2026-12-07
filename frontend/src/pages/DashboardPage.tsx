@@ -43,15 +43,19 @@ export function DashboardPage() {
     }
   }, [])
 
-  const done_count = habits.filter((habit) => habit.check_in_today).length
-  const progress_percent = habits.length === 0 ? 0 : Math.round((done_count / habits.length) * 100)
+  // O dashboard é o plano do dia: hábitos em dia de folga não entram na lista nem no progresso.
+  const habits_today = habits.filter((habit) => habit.scheduled_today)
+  const done_count = habits_today.filter((habit) => habit.check_in_today).length
+  const progress_percent = habits_today.length === 0 ? 0 : Math.round((done_count / habits_today.length) * 100)
   const habits_summary = isLoadingHabits
     ? 'Carregando…'
     : habits.length === 0
       ? 'Nenhum hábito cadastrado ainda.'
-      : done_count === habits.length
-        ? 'Tudo feito hoje.'
-        : 'feitos hoje'
+      : habits_today.length === 0
+        ? 'Nenhum hábito para hoje.'
+        : done_count === habits_today.length
+          ? 'Tudo feito hoje.'
+          : 'feitos hoje'
 
   return (
     <div className="dashboard-shell">
@@ -69,9 +73,11 @@ export function DashboardPage() {
         <section className="dashboard-grid" aria-label="Resumo do dia">
           <Link className="dashboard-card dashboard-card-link" to="/habits">
             <span>Hábitos</span>
-            <strong>{isLoadingHabits ? '—' : habits.length === 0 ? '0' : `${done_count}/${habits.length}`}</strong>
+            <strong>
+              {isLoadingHabits ? '—' : habits_today.length === 0 ? '0' : `${done_count}/${habits_today.length}`}
+            </strong>
             <p>{habits_summary}</p>
-            {habits.length > 0 ? (
+            {habits_today.length > 0 ? (
               <div className="dashboard-progress" aria-hidden="true">
                 <div style={{ width: `${progress_percent}%` }} />
               </div>
@@ -97,7 +103,7 @@ export function DashboardPage() {
           </article>
         </section>
 
-        {habits.length > 0 ? (
+        {habits_today.length > 0 ? (
           <section className="dashboard-today" aria-labelledby="dashboard-today-title">
             <h2 id="dashboard-today-title">Hábitos de hoje</h2>
             {checkInError ? (
@@ -106,7 +112,7 @@ export function DashboardPage() {
               </p>
             ) : null}
             <ul>
-              {habits.map((habit) => (
+              {habits_today.map((habit) => (
                 <li key={habit.uuid} className={habit.check_in_today ? 'is-done' : undefined}>
                   <span className="dashboard-today-icon" aria-hidden="true">
                     {habit.icon}

@@ -22,6 +22,7 @@ type HabitListProps<T extends HabitListItem> = {
   editingUuid?: string | null
   renderEditor?: (item: T) => ReactNode
   isChecked?: (item: T) => boolean
+  canCheck?: (item: T) => boolean
   isCheckPending?: (item: T) => boolean
   onToggleCheck?: (item: T) => void
 }
@@ -39,6 +40,7 @@ export function HabitList<T extends HabitListItem>({
   editingUuid,
   renderEditor,
   isChecked,
+  canCheck,
   isCheckPending,
   onToggleCheck,
 }: HabitListProps<T>) {
@@ -85,7 +87,11 @@ export function HabitList<T extends HabitListItem>({
           ) : (
             <article className={card_class}>
               <div className="habit-card-head">
-                {onToggleCheck ? (
+                {onToggleCheck && canCheck?.(item) === false ? (
+                  // Dia de folga: círculo desmarcado e não clicável, no lugar do botão.
+                  <span className="habit-check-off" title="Este hábito não é feito hoje" />
+
+                ) : onToggleCheck ? (
                   <HabitCheckButton
                     name={item.name}
                     isDone={is_done}

@@ -4,6 +4,7 @@ namespace Tests\Feature\Habit;
 
 use App\Models\Habits\Habit;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -54,5 +55,25 @@ class ListHabitTest extends TestCase
             ->assertOK()
             ->assertJsonPath('habits.0.check_in_today', true)
             ->assertJsonPath('habits.1.check_in_today', false);
+    }
+
+    public function test_scheduled_today_true_em_dia_agendado(): void {
+        $user = User::factory()->create();
+        Habit::factory()->for($user)->weekly([1, 3, 5])->create();
+        $this->travelTo(now()->next(Carbon::MONDAY));
+
+        $this->actingAs($user)->getJson(self::URL)
+            ->assertOk()
+            ->assertJsonPath('habits.0.scheduled_today', true);
+    }
+
+    public function test_scheduled_today_false_em_dia_nao_agendado(): void {
+        $user = User::factory()->create();
+        Habit::factory()->for($user)->weekly([1, 3, 5])->create();
+        $this->travelTo(now()->next(Carbon::TUESDAY));
+
+        $this->actingAs($user)->getJson(self::URL)
+            ->assertOk()
+            ->assertJsonPath('habits.0.scheduled_today', false);
     }
 }
