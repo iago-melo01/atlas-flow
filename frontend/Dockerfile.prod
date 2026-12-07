@@ -6,6 +6,7 @@ RUN npm ci
 
 COPY . .
 
+#puxa a variavel do dockercompose.prod e cria uma variavel de ambiente com esse valor do backend_url
 ARG VITE_BACKEND_URL
 ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
 RUN npm run build
