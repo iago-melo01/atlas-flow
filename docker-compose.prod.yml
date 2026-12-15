@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env.production
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend: 
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    env_file: .env.production
+    depends_on: 
+      db: 
+        condition: service_healthy
+    command: >
+      sh -c "php artisan migrate --force && 
+      php artisan optimize && 
+      frankenphp php-server --listen :80 --root /app/public"
+
+  web:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args: 
+        VITE_BACKEND_URL: https://iago-melo.vps-kinghost.net
+    restart: unless-stopped
+
+  caddy: 
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: 
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - backend
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

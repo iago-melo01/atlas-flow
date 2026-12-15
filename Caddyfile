@@ -1,0 +1,24 @@
+iago-melo.vps-kinghost.net {
+    encode gzip
+
+    @backend {
+        path /api/* /sanctum/* /up 
+    }
+
+    @auth {
+        method POST
+        path /login /login/ /register /register/ /logout /logout/
+
+    }
+
+    handle @backend {
+        reverse_proxy backend:80
+    }
+    handle @auth {
+        reverse_proxy backend:80
+    }
+    handle {
+        reverse_proxy web:80
+    }
+
+}
