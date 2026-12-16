@@ -30,7 +30,10 @@ class Habit extends Model
     {
         return Attribute::get(fn () => $this->isScheduledOn(today()));
     }
+    
     public function isScheduledOn(CarbonInterface $date): bool{
+        //custom e daily retornam true de antemão, pois custom se refere a  
+        //por exemplo(pelo menos x vezes na semana )
         if($this->cadence_type !== CadenceType::WEEKLY){
             return true;
         }
